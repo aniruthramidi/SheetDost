@@ -20,6 +20,8 @@ by default, and CRM records are never deleted.
 | --- | --- |
 | ![Login](docs/screenshots/login.png) | ![Sign up](docs/screenshots/signup.png) |
 
+![Interactive onboarding demo](docs/screenshots/demo.png)
+
 ## Features
 
 - **Guided flow** — sign up → create workspace → connect Google → connect
