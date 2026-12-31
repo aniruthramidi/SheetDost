@@ -7,12 +7,11 @@ import { OnboardingChecklist } from "./onboarding";
 import { prisma } from "@/lib/platform/db";
 import { Aricon, iconLayers, iconSwap, iconRefresh, iconList, iconArrowRight } from "@aricons/react";
 export const dynamic = "force-dynamic";
-function DemoDashboard() {
+function UnavailableDashboard() {
   return (
     <main className="mx-auto max-w-2xl px-6 py-16">
-      <h1 className="text-2xl font-bold">SheetDost is in demo mode</h1>
-      <p className="mt-2 text-zinc-600">Accounts aren&apos;t open yet because the database isn&apos;t connected.
-        Your onboarding checklist will live here — meanwhile, walk through it interactively:</p>
+      <h1 className="text-2xl font-bold">Almost there</h1>
+      <p className="mt-2 text-zinc-600">Your onboarding checklist will live here. Meanwhile, walk through it interactively:</p>
       <OnboardingChecklist state={{ hasWorkspace: false, googleConnected: false, zohoConnected: false, syncCount: 0, runCount: 0 }} />
       <a href="/demo" className="mt-6 inline-block rounded-lg bg-zinc-900 px-5 py-2.5 text-white">▶ Try the interactive demo</a>
     </main>
@@ -21,11 +20,11 @@ function DemoDashboard() {
 export default async function Dashboard() {
   let session;
   try { session = await auth.api.getSession({ headers: await headers() }); }
-  catch { return <DemoDashboard />; }
+  catch { return <UnavailableDashboard />; }
   if (!session) redirect("/login");
   let memberships;
   try { memberships = await listUserWorkspaces(session.user.id); }
-  catch { return <DemoDashboard />; }
+  catch { return <UnavailableDashboard />; }
   const first = memberships[0]?.workspace;
   const [conns, syncCount, runCount] = first ? await Promise.all([
     prisma.connection.findMany({ where: { workspaceId: first.id, status: "CONNECTED" }, select: { provider: true } }),

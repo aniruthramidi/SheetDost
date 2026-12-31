@@ -1,5 +1,4 @@
-// Demo / no-database detection. On the public deploy there may be no real
-// Postgres yet; auth and dashboard must say so plainly instead of 500ing.
+// No-database detection: auth and dashboard must fail gracefully instead of 500ing.
 // Pure logic, unit-tested.
 export function isDatabaseConfigured(
   url: string | undefined = process.env.DATABASE_URL,
@@ -15,4 +14,4 @@ export function isDatabaseConfigured(
   return true;
 }
 export const DEMO_MODE_MESSAGE =
-  "SheetDost is in demo mode right now — accounts aren't open yet because the database isn't connected. Try the interactive demo to see exactly how onboarding and your first sync will feel.";
+  "Something went wrong on our side. Please try again in a moment.";
