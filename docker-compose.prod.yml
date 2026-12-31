@@ -1,0 +1,28 @@
+# Production-ish single-host stack. Put a TLS reverse proxy (Caddy/nginx/
+# cloud load balancer) in front of web; never expose postgres/redis publicly.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: syncflow, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set in .env}", POSTGRES_DB: syncflow }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U syncflow"], interval: 5s, timeout: 3s, retries: 10 }
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+  web:
+    build: .
+    restart: unless-stopped
+    command: ["sh", "-c", "npx prisma migrate deploy && npm start"]
+    env_file: [.env]
+    ports: ["3000:3000"]
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_started } }
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["npm", "run", "worker"]
+    env_file: [.env]
+    depends_on: [postgres, redis]
+volumes: { pgdata: {}, redisdata: {} }
