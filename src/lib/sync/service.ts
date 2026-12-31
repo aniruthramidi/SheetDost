@@ -43,7 +43,7 @@ export async function updateSync(userId: string, workspaceId: string, syncId: st
     throw new Error("Beta supports Contacts and Leads only");
   const cron = input.schedule !== undefined ? SCHEDULES[input.schedule] : undefined;
   if (input.schedule !== undefined && !(input.schedule in SCHEDULES)) throw new Error("Unknown schedule");
-  const updated = await prisma.$transaction(async (tx: typeof prisma) => {
+  const updated = await prisma.$transaction(async (tx) => {
     if (input.mappings) {
       await tx.fieldMapping.deleteMany({ where: { syncId } });
       if (input.mappings.length) await tx.fieldMapping.createMany({
