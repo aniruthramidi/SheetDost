@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { validateEmail } from "@/lib/email-validation";
-import { domainAcceptsMail, type DnsResolver } from "@/lib/email-dns";
+import { validateEmail } from "@/lib/auth/email-validation";
+import { domainAcceptsMail, type DnsResolver } from "@/lib/auth/email-dns";
 
 describe("validateEmail format", () => {
   it("accepts real addresses, normalizes domain case/space", () => {

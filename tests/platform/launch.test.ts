@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
-import { onboardingSteps, onboardingProgress } from "@/lib/onboarding";
-import { checkHealth } from "@/lib/health";
-import { redact, reportError } from "@/lib/logger";
-import { RateLimiter } from "@/lib/rate-limit";
+import { onboardingSteps, onboardingProgress } from "@/lib/workspaces/onboarding";
+import { checkHealth } from "@/lib/platform/health";
+import { redact, reportError } from "@/lib/platform/logger";
+import { RateLimiter } from "@/lib/platform/rate-limit";
 
 describe("onboarding", () => {
   const base = { hasWorkspace: false, googleConnected: false, zohoConnected: false, syncCount: 0, runCount: 0 };

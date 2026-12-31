@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
-import { createWorkspace, listUserWorkspaces } from "@/lib/workspaces";
+import { auth } from "@/lib/auth/server";
+import { createWorkspace, listUserWorkspaces } from "@/lib/workspaces/service";
 async function sessionUserId() {
   const s = await auth.api.getSession({ headers: await headers() });
   return s?.user.id;

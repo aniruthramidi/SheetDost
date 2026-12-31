@@ -1,5 +1,5 @@
 import { Aricon, iconCheck, iconBadgeCheck, iconSparkles, iconArrowRight } from "@aricons/react";
-import { onboardingSteps, onboardingProgress, type OnboardingState } from "@/lib/onboarding";
+import { onboardingSteps, onboardingProgress, type OnboardingState } from "@/lib/workspaces/onboarding";
 export function OnboardingChecklist({ state, workspaceId }:
   { state: OnboardingState; workspaceId?: string }) {
   const steps = onboardingSteps(state, workspaceId);

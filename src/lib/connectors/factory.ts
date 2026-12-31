@@ -1,5 +1,5 @@
-import { prisma } from "../db";
-import { getValidAccessToken } from "../connections";
+import { prisma } from "../platform/db";
+import { getValidAccessToken } from "./connections";
 import { createMockGoogle, createMockZoho } from "./mock";
 import { GoogleSheetsConnector } from "./google-sheets";
 import { ZohoCrmConnector } from "./zoho-crm";

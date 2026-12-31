@@ -1,8 +1,8 @@
-import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth/server";
 import { toNextJsHandler } from "better-auth/next-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { validateEmail } from "@/lib/email-validation";
-import { validateEmailWithDns } from "@/lib/email-dns";
+import { validateEmail } from "@/lib/auth/email-validation";
+import { validateEmailWithDns } from "@/lib/auth/email-dns";
 
 const handler = toNextJsHandler(auth.handler);
 export const GET = handler.GET;

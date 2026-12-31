@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { sessionUserId } from "@/lib/session";
-import { listSyncs, createSync } from "@/lib/syncs";
+import { sessionUserId } from "@/lib/auth/session";
+import { listSyncs, createSync } from "@/lib/sync/service";
 type Ctx = { params: Promise<{ workspaceId: string }> };
 export async function GET(_r: NextRequest, { params }: Ctx) {
   const userId = await sessionUserId(); if (!userId) return NextResponse.json({ error: "unauthorized" }, { status: 401 });

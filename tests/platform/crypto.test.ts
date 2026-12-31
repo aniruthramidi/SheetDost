@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { randomBytes } from "crypto";
-import { encryptToken, decryptToken } from "@/lib/crypto";
+import { encryptToken, decryptToken } from "@/lib/platform/crypto";
 beforeAll(() => { process.env.TOKEN_ENCRYPTION_KEY = randomBytes(32).toString("base64"); });
 describe("token encryption", () => {
   it("round-trips", () => { expect(decryptToken(encryptToken("ya29.secret-token"))).toBe("ya29.secret-token"); });

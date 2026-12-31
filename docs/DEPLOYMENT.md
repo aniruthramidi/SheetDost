@@ -43,7 +43,7 @@ move it to Redis before scaling web horizontally.
 - Uptime: poll `GET /api/health` (deep DB+Redis check; 503 when degraded).
 - Logs: structured JSON (stdout), tokens/records redacted — ship to your log host.
 - Errors: set `ERROR_WEBHOOK_URL` to receive sanitized error JSON (Slack/Discord/
-  custom collector), or wire Sentry in `src/lib/logger.ts#reportError`.
+  custom collector), or wire Sentry in `src/lib/platform/logger.ts#reportError`.
 - Failed sync runs already email workspace owners/admins (SMTP env).
 
 ## Security checklist before real users

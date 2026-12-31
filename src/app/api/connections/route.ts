@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sessionUserId } from "@/lib/session";
-import { listConnections } from "@/lib/connections";
+import { sessionUserId } from "@/lib/auth/session";
+import { listConnections } from "@/lib/connectors/connections";
 import { isMockMode } from "@/lib/oauth/config";
 export async function GET(req:NextRequest){
   const userId=await sessionUserId(); if(!userId) return NextResponse.json({error:"unauthorized"},{status:401});

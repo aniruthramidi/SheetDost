@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { listRuns } from "@/lib/syncs";
+import { auth } from "@/lib/auth/server";
+import { listRuns } from "@/lib/sync/service";
 import { RunsClient } from "./client";
 export const dynamic = "force-dynamic";
 export default async function RunsPage({ params, searchParams }:

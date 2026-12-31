@@ -1,9 +1,9 @@
-import { prisma } from "./db";
-import { encryptToken, decryptToken } from "./crypto";
-import { requireMembership } from "./workspaces";
-import { isMockMode, type Provider } from "./oauth/config";
-import { refreshGoogleToken, revokeGoogleToken, type TokenSet } from "./oauth/google";
-import { refreshZohoToken, revokeZohoToken, type ZohoTokenSet } from "./oauth/zoho";
+import { prisma } from "../platform/db";
+import { encryptToken, decryptToken } from "../platform/crypto";
+import { requireMembership } from "../workspaces/service";
+import { isMockMode, type Provider } from "../oauth/config";
+import { refreshGoogleToken, revokeGoogleToken, type TokenSet } from "../oauth/google";
+import { refreshZohoToken, revokeZohoToken, type ZohoTokenSet } from "../oauth/zoho";
 // All queries workspace-scoped via requireMembership first. Tokens encrypted
 // at rest, never returned to client, never logged.
 export async function listConnections(userId:string, workspaceId:string){

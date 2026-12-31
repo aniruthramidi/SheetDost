@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { sessionUserId, parseProvider } from "@/lib/session";
-import { disconnect } from "@/lib/connections";
+import { sessionUserId, parseProvider } from "@/lib/auth/session";
+import { disconnect } from "@/lib/connectors/connections";
 export async function POST(req:NextRequest,{params}:{params:Promise<{provider:string}>}){
   const userId=await sessionUserId(); if(!userId) return NextResponse.json({error:"unauthorized"},{status:401});
   const provider=parseProvider((await params).provider);

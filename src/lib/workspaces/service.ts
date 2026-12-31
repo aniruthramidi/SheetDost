@@ -1,4 +1,4 @@
-import { prisma } from "./db";
+import { prisma } from "../platform/db";
 export type Role = "OWNER" | "ADMIN" | "MEMBER";
 const RANK: Record<Role, number> = { MEMBER: 1, ADMIN: 2, OWNER: 3 };
 export function hasRole(actual: Role | null | undefined, required: Role): boolean {

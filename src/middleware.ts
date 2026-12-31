@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { RateLimiter } from "@/lib/rate-limit";
+import { RateLimiter } from "@/lib/platform/rate-limit";
 // 20 auth attempts / 5 min / IP (sign-in, sign-up, password endpoints).
 const authLimiter = new RateLimiter(20, 5 * 60_000);
 const SECURITY_HEADERS: Record<string, string> = {

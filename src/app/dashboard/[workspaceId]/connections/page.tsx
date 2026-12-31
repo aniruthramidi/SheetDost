@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { listConnections } from "@/lib/connections";
+import { auth } from "@/lib/auth/server";
+import { listConnections } from "@/lib/connectors/connections";
 import { isMockMode } from "@/lib/oauth/config";
 import { ConnectionActions } from "./actions";
 import { Aricon, iconRows, iconLayers, iconCheck, iconClose, iconSparkle, iconSwap } from "@aricons/react";

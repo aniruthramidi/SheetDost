@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sessionUserId, parseProvider } from "@/lib/session";
-import { requireMembership } from "@/lib/workspaces";
+import { sessionUserId, parseProvider } from "@/lib/auth/session";
+import { requireMembership } from "@/lib/workspaces/service";
 import { verifyState } from "@/lib/oauth/state";
 import { exchangeGoogleCode } from "@/lib/oauth/google";
 import { exchangeZohoCode, validateAccountsServer } from "@/lib/oauth/zoho";
-import { saveConnection } from "@/lib/connections";
+import { saveConnection } from "@/lib/connectors/connections";
 import { appUrl } from "@/lib/oauth/config";
 export async function GET(req:NextRequest,{params}:{params:Promise<{provider:string}>}){
   const provider=parseProvider((await params).provider);

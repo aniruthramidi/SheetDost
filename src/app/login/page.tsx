@@ -2,8 +2,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { signIn } from "@/lib/auth-client";
-import { validateEmail } from "@/lib/email-validation";
+import { signIn } from "@/lib/auth/client";
+import { validateEmail } from "@/lib/auth/email-validation";
 import { Aricon, iconLogin, iconArrowRight } from "@aricons/react";
 export default function Login() {
   const router = useRouter(); const [error, setError] = useState("");

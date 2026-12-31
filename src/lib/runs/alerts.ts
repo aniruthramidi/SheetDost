@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import { log } from "../logger";
+import { log } from "../platform/logger";
 // Email alerts on FAILED/PARTIAL runs. SMTP from env; when absent, a labeled
 // mock/log transport (no mail leaves the machine). Alert contains counts +
 // sync name only — never customer records or row keys.

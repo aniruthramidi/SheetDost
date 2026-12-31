@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { listSyncs } from "@/lib/syncs";
+import { auth } from "@/lib/auth/server";
+import { listSyncs } from "@/lib/sync/service";
 import { SyncsClient } from "./client";
 export const dynamic = "force-dynamic";
 export default async function SyncsPage({ params }: { params: Promise<{ workspaceId: string }> }) {

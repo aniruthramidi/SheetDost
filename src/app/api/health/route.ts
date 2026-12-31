@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import IORedis from "ioredis";
-import { prisma } from "@/lib/db";
-import { checkHealth } from "@/lib/health";
+import { prisma } from "@/lib/platform/db";
+import { checkHealth } from "@/lib/platform/health";
 export const dynamic = "force-dynamic";
 // GET /api/health — deep check (DB + Redis). 200 ok, 503 degraded.
 // Point uptime monitoring here; response contains no secrets or user data.

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 // Mock Prisma: user-1 in ws-a only; run-1 belongs to ws-a.
-vi.mock("@/lib/db", () => ({ prisma: {
+vi.mock("@/lib/platform/db", () => ({ prisma: {
   membership: { findUnique: vi.fn(async ({ where }: never) => {
     const w = (where as { userId_workspaceId: { userId: string; workspaceId: string } }).userId_workspaceId;
     return w.userId === "user-1" && w.workspaceId === "ws-a" ? { role: "ADMIN" } : null; }) },
@@ -15,11 +15,11 @@ vi.mock("@/lib/db", () => ({ prisma: {
         : null; }),
   },
 } }));
-import { plainError } from "../src/lib/runs/errors";
-import { shouldAlert, alertRecipients, buildAlertEmail, sendAlert, smtpConfigured } from "../src/lib/runs/alerts";
-import { selectRetryKeys, isStuck } from "../src/lib/runs/reliability";
-import { hasRole } from "../src/lib/workspaces";
-import { getRun } from "../src/lib/syncs";
+import { plainError } from "../../src/lib/runs/errors";
+import { shouldAlert, alertRecipients, buildAlertEmail, sendAlert, smtpConfigured } from "../../src/lib/runs/alerts";
+import { selectRetryKeys, isStuck } from "../../src/lib/runs/reliability";
+import { hasRole } from "../../src/lib/workspaces/service";
+import { getRun } from "../../src/lib/sync/service";
 
 describe("retry selection", () => {
   it("only failed rows, deduped, lowercased; keyless counted", () => {

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { sessionUserId } from "@/lib/session";
-import { updateSync, deleteSync, previewSync, startRun } from "@/lib/syncs";
+import { sessionUserId } from "@/lib/auth/session";
+import { updateSync, deleteSync, previewSync, startRun } from "@/lib/sync/service";
 type Ctx = { params: Promise<{ workspaceId: string; syncId: string }> };
 const body = z.object({
   action: z.enum(["update", "dry-run", "run"]).default("update"),

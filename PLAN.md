@@ -1,5 +1,8 @@
 # SheetDost — Plan (Phase 1: Foundation)
 
+> Historical build plan. Current file layout, module rules and
+> troubleshooting live in [ARCHITECTURE.md](ARCHITECTURE.md).
+
 One-way Google Sheets → Zoho CRM sync for non-technical SMB users. Beta scope only;
 two-way/billing/other integrations out of scope. Connector interface keeps engine generic.
 

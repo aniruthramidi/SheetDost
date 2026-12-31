@@ -85,8 +85,49 @@ Sync engine: src/lib/sync/engine.ts
   so new sources/destinations can be added without rewriting sync logic.
 - Zoho regional data centres (`.com`, `.in`, `.eu`, …): the `api_domain`
   returned for each account is stored and used for that connection.
+- Module map, dependency rules, how to add a connector/feature, scaling
+  and troubleshooting: [ARCHITECTURE.md](ARCHITECTURE.md).
 - Deployment, backups, monitoring: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
   Original plan/schema: [PLAN.md](PLAN.md).
+
+## Project layout
+
+Files are grouped by feature/module so the project stays easy to extend
+and troubleshoot as it grows. Full rules, scaling notes and a
+troubleshooting table: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+```
+src/
+  app/                  Next.js routes only (pages + thin API handlers)
+    dashboard/[workspaceId]/
+      connections/      connect/disconnect Google & Zoho
+      syncs/            create/edit/run syncs
+      runs/             run history + run detail
+    api/                auth, connections, workspaces, health endpoints
+  lib/                  all business logic, one folder per module
+    auth/               Better Auth server/client, session, email validation
+    workspaces/         multi-tenancy, membership/roles, onboarding
+    connectors/         connector interface + Google Sheets / Zoho / mocks,
+                        stored connections & encrypted tokens
+    oauth/              Google/Zoho OAuth handshakes, signed state, scopes
+    sync/               sync engine (pure), row hashing, retry, DB service
+    runs/               plain-language errors, reliability, email alerts
+    platform/           Prisma DB, token crypto, BullMQ queue, logger,
+                        health check, rate limiting
+  worker/index.ts       BullMQ worker process (npm run worker)
+  middleware.ts         security headers + auth rate limiting
+prisma/                 schema + migrations
+tests/                  Vitest, mirroring src/lib modules
+                        (auth/ oauth/ platform/ runs/ sync/ workspaces/)
+docs/                   deployment guide + screenshots
+scripts/backup.sh       database backup helper
+```
+
+Rules of thumb: route handlers stay thin and call `src/lib` services;
+`src/lib/sync/engine.ts` stays pure (no DB/queue) so it is fully
+unit-tested with mock connectors; new integrations implement
+`src/lib/connectors/types.ts` without touching sync logic; every tenant
+query is scoped by `workspaceId` and membership-checked.
 
 ## Setup (local)
 

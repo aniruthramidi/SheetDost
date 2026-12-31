@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { getRun } from "@/lib/syncs";
+import { auth } from "@/lib/auth/server";
+import { getRun } from "@/lib/sync/service";
 import { RunClient } from "./client";
 export const dynamic = "force-dynamic";
 export default async function RunPage({ params }: { params: Promise<{ workspaceId: string; runId: string }> }) {

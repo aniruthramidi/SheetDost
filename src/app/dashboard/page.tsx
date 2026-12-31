@@ -1,10 +1,10 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { listUserWorkspaces } from "@/lib/workspaces";
+import { auth } from "@/lib/auth/server";
+import { listUserWorkspaces } from "@/lib/workspaces/service";
 import { CreateWorkspaceForm } from "./create-workspace-form";
 import { OnboardingChecklist } from "./onboarding";
-import { prisma } from "@/lib/db";
+import { prisma } from "@/lib/platform/db";
 import { Aricon, iconLayers, iconSwap, iconRefresh, iconList, iconArrowRight } from "@aricons/react";
 export const dynamic = "force-dynamic";
 export default async function Dashboard() {

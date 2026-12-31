@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 // Mock Prisma: membership table with one user in ws-a only.
-vi.mock("@/lib/db", () => ({
+vi.mock("@/lib/platform/db", () => ({
   prisma: {
     membership: {
       findUnique: vi.fn(async ({ where }: { where: { userId_workspaceId: { userId: string; workspaceId: string } } }) =>
@@ -11,7 +11,7 @@ vi.mock("@/lib/db", () => ({
     workspace: { delete: vi.fn(async () => ({})) },
   },
 }));
-import { requireMembership, hasRole, slugify, deleteWorkspace } from "@/lib/workspaces";
+import { requireMembership, hasRole, slugify, deleteWorkspace } from "@/lib/workspaces/service";
 describe("workspace isolation", () => {
   it("member can access own workspace", async () => {
     await expect(requireMembership("user-1", "ws-a")).resolves.toMatchObject({ role: "MEMBER" });
