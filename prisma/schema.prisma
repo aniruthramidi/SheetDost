@@ -1,0 +1,107 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+
+// ---- Better Auth ----
+model User {
+  id String @id; name String; email String @unique; emailVerified Boolean @default(false)
+  image String?; createdAt DateTime @default(now()); updatedAt DateTime @updatedAt
+  sessions Session[]; accounts Account[]; memberships Membership[]
+  @@map("user")
+}
+model Session {
+  id String @id; expiresAt DateTime; token String @unique; ipAddress String?; userAgent String?
+  userId String; user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  createdAt DateTime @default(now()); updatedAt DateTime @updatedAt
+  @@map("session")
+}
+model Account {
+  id String @id; accountId String; providerId String; userId String
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  accessToken String?; refreshToken String?; idToken String?
+  accessTokenExpiresAt DateTime?; refreshTokenExpiresAt DateTime?
+  scope String?; password String?
+  createdAt DateTime @default(now()); updatedAt DateTime @updatedAt
+  @@map("account")
+}
+model Verification {
+  id String @id; identifier String; value String; expiresAt DateTime
+  createdAt DateTime @default(now()); updatedAt DateTime @updatedAt
+  @@map("verification")
+}
+
+// ---- App ----
+enum Role { OWNER ADMIN MEMBER }
+enum Provider { GOOGLE ZOHO }
+enum ConnectionStatus { CONNECTED EXPIRED DISCONNECTED ERROR }
+enum SyncStatus { DRAFT ACTIVE PAUSED }
+enum RunStatus { QUEUED RUNNING SUCCEEDED PARTIAL FAILED }
+enum RowStatus { CREATED UPDATED SKIPPED UNCHANGED FAILED }
+
+model Workspace {
+  id String @id @default(cuid()); name String; slug String @unique
+  emailAlerts Boolean @default(true) // workspace-level alert toggle (Phase 4)
+  createdAt DateTime @default(now()); updatedAt DateTime @updatedAt
+  memberships Membership[]; connections Connection[]; syncs Sync[]
+}
+model Membership {
+  id String @id @default(cuid()); role Role @default(MEMBER)
+  userId String; user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  workspaceId String; workspace Workspace @relation(fields:[workspaceId], references:[id], onDelete:Cascade)
+  createdAt DateTime @default(now())
+  @@unique([userId, workspaceId]); @@index([workspaceId])
+}
+model Connection {
+  id String @id @default(cuid()); provider Provider; status ConnectionStatus @default(CONNECTED)
+  // OAuth tokens: AES-256-GCM encrypted at rest (src/lib/crypto.ts), never logged
+  accessTokenEnc String?; refreshTokenEnc String?; tokenExpiresAt DateTime?
+  scopes String[] @default([]); accountLabel String?
+  zohoDomain String? // api_domain returned by Zoho, e.g. https://www.zohoapis.in
+  zohoAccountsServer String? // accounts DC, e.g. https://accounts.zoho.in
+  isMock Boolean @default(false) // mock connection (no credentials configured)
+  lastError String?
+  workspaceId String; workspace Workspace @relation(fields:[workspaceId], references:[id], onDelete:Cascade)
+  createdAt DateTime @default(now()); updatedAt DateTime @updatedAt
+  syncsAsSource Sync[] @relation("SourceConnection"); syncsAsDest Sync[] @relation("DestConnection")
+  @@unique([workspaceId, provider]); @@index([workspaceId])
+}
+model Sync {
+  id String @id @default(cuid()); name String; status SyncStatus @default(DRAFT)
+  spreadsheetId String?; spreadsheetName String?; sheetTab String?; zohoModule String?
+  headerRow Int @default(1); uniqueKeyField String?; scheduleCron String?
+  blankOverwrite Boolean @default(false) // blanks overwrite CRM only if true
+  emailAlerts Boolean @default(true) // per-sync alert toggle (Phase 4)
+  lastRunAt DateTime?
+  workspaceId String; workspace Workspace @relation(fields:[workspaceId], references:[id], onDelete:Cascade)
+  sourceConnectionId String?; sourceConnection Connection? @relation("SourceConnection", fields:[sourceConnectionId], references:[id], onDelete:SetNull)
+  destConnectionId String?; destConnection Connection? @relation("DestConnection", fields:[destConnectionId], references:[id], onDelete:SetNull)
+  mappings FieldMapping[]; runs SyncRun[]; recordLinks RecordLink[]
+  createdAt DateTime @default(now()); updatedAt DateTime @updatedAt
+  @@index([workspaceId])
+}
+model FieldMapping {
+  id String @id @default(cuid()); sourceColumn String; destField String; transform String?
+  syncId String; sync Sync @relation(fields:[syncId], references:[id], onDelete:Cascade)
+  @@unique([syncId, sourceColumn])
+}
+model SyncRun {
+  id String @id @default(cuid()); status RunStatus @default(QUEUED); trigger String @default("manual")
+  totalRows Int @default(0); createdCount Int @default(0); updatedCount Int @default(0)
+  skippedCount Int @default(0); unchangedCount Int @default(0); failedCount Int @default(0); error String?
+  startedAt DateTime?; finishedAt DateTime?; createdAt DateTime @default(now())
+  retryOfRunId String?; onlyKeys String[] @default([]) // retry-failed: only these keys
+  alertSentAt DateTime?
+  syncId String; sync Sync @relation(fields:[syncId], references:[id], onDelete:Cascade)
+  rowResults RowResult[]
+  @@index([syncId, createdAt])
+}
+model RowResult {
+  id String @id @default(cuid()); rowIndex Int; uniqueKey String?; status RowStatus; error String?
+  runId String; run SyncRun @relation(fields:[runId], references:[id], onDelete:Cascade)
+  @@index([runId]); @@index([runId, status])
+}
+model RecordLink {
+  id String @id @default(cuid()); uniqueKey String; destRecordId String; rowHash String
+  syncId String; sync Sync @relation(fields:[syncId], references:[id], onDelete:Cascade)
+  createdAt DateTime @default(now()); updatedAt DateTime @updatedAt
+  @@unique([syncId, uniqueKey])
+}
