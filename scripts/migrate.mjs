@@ -24,19 +24,22 @@ export function buildMigrateUrls(raw) {
   return { pooled: pooled.toString(), direct: direct.toString(), pooledHost: pooled.hostname };
 }
 
-async function wake(raw, host) {
-  try {
-    const r = await fetch(`https://${host}/sql`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Neon-Connection-String": raw },
-      body: JSON.stringify({ query: "select 1 as ok" }),
-    });
-    console.log(`wake ${host}: HTTP ${r.status}`);
-    return r.ok;
-  } catch (e) {
-    console.log(`wake ${host} failed: ${e.message}`);
-    return false;
+async function wake(raw, hosts) {
+  for (const host of hosts) {
+    try {
+      const r = await fetch(`https://${host}/sql`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Neon-Connection-String": raw },
+        body: JSON.stringify({ query: "select 1 as ok" }),
+      });
+      const body = (await r.text()).slice(0, 200);
+      console.log(`wake ${host}: HTTP ${r.status} ${r.ok ? "" : body}`);
+      if (r.ok) return true;
+    } catch (e) {
+      console.log(`wake ${host} failed: ${e.message}`);
+    }
   }
+  return false;
 }
 
 async function main() {
@@ -53,7 +56,7 @@ async function main() {
     { label: "direct", url: urls.direct },
   ];
   for (let i = 0; i < attempts.length; i++) {
-    await wake(raw, urls.pooledHost);
+    await wake(raw, [new URL(urls.direct).hostname, urls.pooledHost]);
     const { label, url } = attempts[i];
     console.log(`prisma migrate deploy (attempt ${i + 1}, ${label}, host ${new URL(url).hostname})`);
     const r = spawnSync("npx", ["prisma", "migrate", "deploy"], {
