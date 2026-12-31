@@ -1,34 +1,71 @@
-// Migrations via Neon direct endpoint; wake compute over HTTPS first
-// (TCP connect can fail while Neon is suspended), retry while it wakes.
+// Migrations on Vercel build.
+// Neon direct host is unreachable from Vercel build (P1001), pooled host
+// works, so migrate through the pooler first (pgbouncer=true tells Prisma
+// not to use prepared statements / advisory-lock session features that
+// transaction pooling breaks), then fall back to the direct host.
 import { spawnSync } from "node:child_process";
-const raw = process.env.DATABASE_URL;
-if (!raw) { console.log("No DATABASE_URL, skipping migrations"); process.exit(0); }
-let url;
-try { url = new URL(raw); } catch { console.error("Bad DATABASE_URL"); process.exit(1); }
-const pooledHost = url.hostname;
-if (url.hostname.includes("-pooler.")) url.hostname = url.hostname.replace("-pooler.", ".");
-url.searchParams.delete("channel_binding");
-if (!url.searchParams.has("connect_timeout")) url.searchParams.set("connect_timeout", "30");
-async function wake() {
-  for (const host of [url.hostname, pooledHost]) {
-    try {
-      const r = await fetch(`https://${host}/sql`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Neon-Connection-String": raw },
-        body: JSON.stringify({ query: "select 1 as ok" }),
-      });
-      console.log(`wake ${host}: HTTP ${r.status}`);
-      if (r.ok) return true;
-    } catch (e) { console.log(`wake ${host} failed: ${e.message}`); }
+import { pathToFileURL } from "node:url";
+
+export function buildMigrateUrls(raw) {
+  const pooled = new URL(raw);
+  // Prisma's engine does not understand libpq channel_binding.
+  pooled.searchParams.delete("channel_binding");
+  if (!pooled.searchParams.has("sslmode")) pooled.searchParams.set("sslmode", "require");
+  if (!pooled.searchParams.has("connect_timeout")) pooled.searchParams.set("connect_timeout", "30");
+  pooled.searchParams.set("pgbouncer", "true");
+  pooled.searchParams.set("connection_limit", "1");
+
+  const direct = new URL(pooled.toString());
+  direct.searchParams.delete("pgbouncer");
+  direct.searchParams.delete("connection_limit");
+  if (direct.hostname.includes("-pooler.")) {
+    direct.hostname = direct.hostname.replace("-pooler.", ".");
   }
-  return false;
+  return { pooled: pooled.toString(), direct: direct.toString(), pooledHost: pooled.hostname };
 }
-const env = { ...process.env, DATABASE_URL: url.toString() };
-for (let attempt = 1; attempt <= 5; attempt++) {
-  await wake();
-  console.log(`prisma migrate deploy (attempt ${attempt}, host ${url.hostname})`);
-  const r = spawnSync("npx", ["prisma", "migrate", "deploy"], { stdio: "inherit", env });
-  if (r.status === 0) process.exit(0);
-  if (attempt < 5) spawnSync("sleep", ["15"]);
+
+async function wake(raw, host) {
+  try {
+    const r = await fetch(`https://${host}/sql`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Neon-Connection-String": raw },
+      body: JSON.stringify({ query: "select 1 as ok" }),
+    });
+    console.log(`wake ${host}: HTTP ${r.status}`);
+    return r.ok;
+  } catch (e) {
+    console.log(`wake ${host} failed: ${e.message}`);
+    return false;
+  }
 }
-process.exit(1);
+
+async function main() {
+  const raw = process.env.DATABASE_URL;
+  if (!raw) { console.log("No DATABASE_URL, skipping migrations"); return; }
+  let urls;
+  try { urls = buildMigrateUrls(raw); } catch { console.error("Bad DATABASE_URL"); process.exit(1); }
+
+  const attempts = [
+    { label: "pooled", url: urls.pooled },
+    { label: "pooled", url: urls.pooled },
+    { label: "pooled", url: urls.pooled },
+    { label: "direct", url: urls.direct },
+    { label: "direct", url: urls.direct },
+  ];
+  for (let i = 0; i < attempts.length; i++) {
+    await wake(raw, urls.pooledHost);
+    const { label, url } = attempts[i];
+    console.log(`prisma migrate deploy (attempt ${i + 1}, ${label}, host ${new URL(url).hostname})`);
+    const r = spawnSync("npx", ["prisma", "migrate", "deploy"], {
+      stdio: "inherit",
+      env: { ...process.env, DATABASE_URL: url },
+    });
+    if (r.status === 0) return;
+    if (i < attempts.length - 1) spawnSync("sleep", ["15"]);
+  }
+  process.exit(1);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main();
+}
