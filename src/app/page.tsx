@@ -17,10 +17,12 @@ export default function Home() {
         <p className="mx-auto mt-4 max-w-2xl text-lg text-zinc-600">
           Keep Zoho CRM contacts and leads updated from Google Sheets — automatically,
           without duplicates, and without touching a spreadsheet export ever again.</p>
-        <div className="mt-8 flex justify-center gap-3">
-          <Link href="/signup" className="flex items-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 text-white">Get started free<Aricon icon={iconArrowRight} size={16} morph={{ states: { hover: iconCheck } }} /></Link>
-          <Link href="/demo" className="flex items-center gap-2 rounded-lg border bg-white px-5 py-2.5 transition hover:scale-[1.03]">▶ See it in 30 seconds</Link>
-          <Link href="/login" className="flex items-center gap-2 rounded-lg border bg-white px-5 py-2.5"><Aricon icon={iconLogin} size={16} />Log in</Link>
+        <div className="mt-8 flex flex-col items-center gap-3">
+          <Link href="/signup" className="flex h-16 w-[320px] max-w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-xl font-semibold text-white shadow-sm transition hover:scale-[1.02]">Get started free<Aricon icon={iconArrowRight} size={22} morph={{ states: { hover: iconCheck } }} /></Link>
+          <div className="flex w-[320px] max-w-full justify-center gap-3">
+            <Link href="/demo" className="flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border bg-white px-2 text-[13px] transition hover:scale-[1.03]">▶ See it in 30 seconds</Link>
+            <Link href="/login" className="flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border bg-white px-2 text-[13px] transition hover:scale-[1.03]"><Aricon icon={iconLogin} size={14} />Log in</Link>
+          </div>
         </div>
         <p className="mt-3 text-sm text-zinc-500">Connect Google → connect Zoho → match columns → preview → run. About 5 minutes.</p>
       </header>
