@@ -18,7 +18,7 @@ export default function Home() {
           Keep Zoho CRM contacts and leads updated from Google Sheets — automatically,
           without duplicates, and without touching a spreadsheet export ever again.</p>
         <div className="mt-8 flex flex-col items-center gap-3">
-          <Link href="/signup" className="flex h-16 w-[320px] max-w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-xl font-semibold text-white shadow-sm transition hover:scale-[1.02]">Get started free<Aricon icon={iconArrowRight} size={22} morph={{ states: { hover: iconCheck } }} /></Link>
+          <Link href="/signup" className="flex h-16 w-[320px] max-w-full items-center justify-center gap-2 rounded-xl bg-red-600 text-xl font-semibold text-white shadow-lg shadow-red-600/30 transition hover:scale-[1.02] hover:bg-red-500">Get started free<Aricon icon={iconArrowRight} size={22} morph={{ states: { hover: iconCheck } }} /></Link>
           <div className="flex w-[320px] max-w-full justify-center gap-3">
             <Link href="/demo" className="flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border bg-white px-2 text-[13px] transition hover:scale-[1.03]">▶ See it in 30 seconds</Link>
             <Link href="/login" className="flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border bg-white px-2 text-[13px] transition hover:scale-[1.03]"><Aricon icon={iconLogin} size={14} />Log in</Link>
