@@ -1,13 +1,19 @@
 import "./globals.css";
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { Aricon, iconRefresh, iconSwap, iconHome, iconLayers } from "@aricons/react";
+import TopBar from "./top-bar";
 export const metadata = { title: "SheetDost", description: "Sync Google Sheets contacts to Zoho CRM" };
+// Runs before first paint so the saved theme never flashes the wrong colours.
+const themeInit = `(function(){try{var q=new URLSearchParams(location.search).get("theme");var t=q==="dark"||q==="light"?q:localStorage.getItem("sheetdost-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}if(t==="dark"){document.documentElement.classList.add("dark");}document.documentElement.style.colorScheme=t;}catch(e){}})();`;
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return (<html lang="en"><body className="bg-zinc-50 text-zinc-900 antialiased">
-    <header className="border-b bg-white"><nav className="mx-auto flex max-w-4xl items-center gap-5 px-6 py-3 text-sm">
-      <Link href="/" className="flex items-center gap-2 font-bold"><Aricon icon={iconRefresh} size={20} morph={{ states: { hover: iconSwap } }} />SheetDost</Link>
-      <Link href="/" className="flex items-center gap-1 text-zinc-600 hover:text-zinc-900"><Aricon icon={iconHome} size={16} />Home</Link>
-      <Link href="/dashboard" className="flex items-center gap-1 text-zinc-600 hover:text-zinc-900"><Aricon icon={iconLayers} size={16} morph={{ states: { hover: iconRefresh } }} />Dashboard</Link>
-    </nav></header>{children}</body></html>);
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+      </head>
+      <body className="bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-50">
+        <TopBar />
+        {children}
+      </body>
+    </html>
+  );
 }

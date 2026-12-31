@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Class-based dark theme (toggled from the top bar, saved in localStorage). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Dark fallbacks for shared surfaces on pages that predate the theme toggle. */
+.dark .bg-white { background-color: #18181b; }
+.dark .border-zinc-300 { border-color: #3f3f46; }
+.dark .text-zinc-600 { color: #d4d4d8; }
+.dark .text-zinc-500 { color: #a1a1aa; }
+
 /* Onboarding micro-interactions (demo + checklist). */
 @keyframes sd-fade-slide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes sd-pop { 0% { opacity: 0; transform: scale(.8); } 60% { transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
