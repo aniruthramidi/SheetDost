@@ -1,4 +1,4 @@
-# SyncFlow deployment guide
+# SheetDost deployment guide
 
 ## Architecture
 - **web** — Next.js app (UI + API routes + OAuth callbacks)
@@ -11,7 +11,7 @@
 ## Option A: single host with Docker (beta)
 1. Server with Docker; domain pointing at it; TLS via Caddy/nginx in front of :3000.
 2. Clone repo, create `.env` from `.env.example` with **production** values:
-   - `DATABASE_URL=postgresql://syncflow:<POSTGRES_PASSWORD>@postgres:5432/syncflow`
+   - `DATABASE_URL=postgresql://sheetdost:<POSTGRES_PASSWORD>@postgres:5432/sheetdost`
    - `REDIS_URL=redis://redis:6379`
    - `BETTER_AUTH_URL=https://app.yourdomain` (exact public URL)
    - Fresh secrets: `BETTER_AUTH_SECRET`, `OAUTH_STATE_SECRET` (`openssl rand -hex 32`),
@@ -35,7 +35,7 @@ move it to Redis before scaling web horizontally.
 - Nightly: `scripts/backup.sh` via cron (pg_dump custom format, 14-day rotation),
   then copy `backups/` off-host (S3/rclone). Managed Postgres: enable PITR instead.
 - Restore (test monthly on a scratch DB):
-  `docker compose -f docker-compose.prod.yml exec -T postgres pg_restore -U syncflow -d syncflow --clean < backups/syncflow-<stamp>.dump`
+  `docker compose -f docker-compose.prod.yml exec -T postgres pg_restore -U sheetdost -d sheetdost --clean < backups/sheetdost-<stamp>.dump`
 - Redis loss is survivable: queued jobs are lost, schedules re-register when a sync
   is saved; stuck runs are swept to FAILED and can be retried safely (idempotent).
 

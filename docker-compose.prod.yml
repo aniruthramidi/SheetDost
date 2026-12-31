@@ -4,9 +4,9 @@ services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
-    environment: { POSTGRES_USER: syncflow, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set in .env}", POSTGRES_DB: syncflow }
+    environment: { POSTGRES_USER: sheetdost, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set in .env}", POSTGRES_DB: sheetdost }
     volumes: [pgdata:/var/lib/postgresql/data]
-    healthcheck: { test: ["CMD-SHELL", "pg_isready -U syncflow"], interval: 5s, timeout: 3s, retries: 10 }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U sheetdost"], interval: 5s, timeout: 3s, retries: 10 }
   redis:
     image: redis:7-alpine
     restart: unless-stopped

@@ -11,7 +11,7 @@ export function onboardingSteps(s: OnboardingState, workspaceId?: string): Onboa
     { id: "google", title: "Connect Google Sheets", done: s.googleConnected,
       href: ws && `${ws}/connections`, description: "Pick the spreadsheet with your contacts or leads. We only read the sheet you choose." },
     { id: "zoho", title: "Connect Zoho CRM", done: s.zohoConnected,
-      href: ws && `${ws}/connections`, description: "Contacts and Leads only. SyncFlow never deletes anything in Zoho." },
+      href: ws && `${ws}/connections`, description: "Contacts and Leads only. SheetDost never deletes anything in Zoho." },
     { id: "sync", title: "Create your first sync", done: s.syncCount > 0,
       href: ws && `${ws}/syncs`, description: "Match your sheet columns to Zoho fields and preview before anything is sent." },
     { id: "run", title: "Run it once", done: s.runCount > 0,

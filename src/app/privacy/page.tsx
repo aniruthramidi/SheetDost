@@ -1,5 +1,5 @@
 import Link from "next/link";
-export const metadata = { title: "Privacy — SyncFlow" };
+export const metadata = { title: "Privacy — SheetDost" };
 // DRAFT: replace placeholders and get legal review before launch.
 export default function Privacy() {
   return (<main className="mx-auto max-w-3xl px-6 py-12">
@@ -8,11 +8,11 @@ export default function Privacy() {
       Draft — not legal advice. Review with a lawyer and fill in the bracketed
       details before accepting real users.</p>
     <div className="mt-6 space-y-5 text-zinc-700">
-      <section><h2 className="font-semibold text-zinc-900">What SyncFlow does</h2>
-        <p>SyncFlow copies contacts/leads one-way from a Google Sheet you choose into
+      <section><h2 className="font-semibold text-zinc-900">What SheetDost does</h2>
+        <p>SheetDost copies contacts/leads one-way from a Google Sheet you choose into
         your Zoho CRM. It never deletes CRM records.</p></section>
       <section><h2 className="font-semibold text-zinc-900">Data we access</h2>
-        <p>Google: only spreadsheets you explicitly open with SyncFlow (drive.file
+        <p>Google: only spreadsheets you explicitly open with SheetDost (drive.file
         scope), read-only. Zoho: Contacts/Leads create, update and read, plus field
         metadata — no delete permission is requested. OAuth tokens are encrypted at
         rest (AES-256-GCM) and never written to logs.</p></section>

@@ -27,7 +27,7 @@ export async function reportError(err: unknown, context: Record<string, unknown>
   if (!url) return false;
   try {
     await fetchFn(url, { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify(redact({ service: "syncflow", message, context,
+      body: JSON.stringify(redact({ service: "sheetdost", message, context,
         ts: new Date().toISOString() })) });
     return true;
   } catch { return false; }

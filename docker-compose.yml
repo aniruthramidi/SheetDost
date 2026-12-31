@@ -1,10 +1,10 @@
 services:
   postgres:
     image: postgres:16-alpine
-    environment: { POSTGRES_USER: syncflow, POSTGRES_PASSWORD: syncflow, POSTGRES_DB: syncflow }
+    environment: { POSTGRES_USER: sheetdost, POSTGRES_PASSWORD: sheetdost, POSTGRES_DB: sheetdost }
     ports: ["5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
-    healthcheck: { test: ["CMD-SHELL","pg_isready -U syncflow"], interval: 5s, timeout: 3s, retries: 10 }
+    healthcheck: { test: ["CMD-SHELL","pg_isready -U sheetdost"], interval: 5s, timeout: 3s, retries: 10 }
   redis:
     image: redis:7-alpine
     ports: ["6379:6379"]

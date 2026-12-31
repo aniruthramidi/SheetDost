@@ -1,5 +1,5 @@
 import Link from "next/link";
-export const metadata = { title: "Terms — SyncFlow" };
+export const metadata = { title: "Terms — SheetDost" };
 // DRAFT: replace placeholders and get legal review before launch.
 export default function Terms() {
   return (<main className="mx-auto max-w-3xl px-6 py-12">
@@ -9,7 +9,7 @@ export default function Terms() {
       details before accepting real users.</p>
     <div className="mt-6 space-y-5 text-zinc-700">
       <section><h2 className="font-semibold text-zinc-900">The service</h2>
-        <p>SyncFlow syncs contacts/leads one-way from Google Sheets to Zoho CRM.
+        <p>SheetDost syncs contacts/leads one-way from Google Sheets to Zoho CRM.
         Beta features may change; two-way sync and other integrations are not included
         unless stated.</p></section>
       <section><h2 className="font-semibold text-zinc-900">Your responsibilities</h2>
@@ -22,10 +22,10 @@ export default function Terms() {
       <section><h2 className="font-semibold text-zinc-900">Availability & liability</h2>
         <p>The service is provided “as is” during beta without uptime guarantees.
         To the extent permitted by law, liability is capped at [amount / fees paid in
-        the last 12 months]. SyncFlow never deletes CRM records, but you should keep
+        the last 12 months]. SheetDost never deletes CRM records, but you should keep
         your own backups of business data.</p></section>
       <section><h2 className="font-semibold text-zinc-900">Termination</h2>
-        <p>You may stop using SyncFlow and delete your workspace at any time. We may
+        <p>You may stop using SheetDost and delete your workspace at any time. We may
         suspend accounts that violate these terms. Governing law: [jurisdiction].</p></section>
       <p className="text-sm text-zinc-500">Effective date: [date] · Operator: [legal name, address] · Contact: [support@yourdomain]</p>
     </div>

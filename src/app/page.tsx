@@ -4,7 +4,7 @@ const ICONS = [[iconCopy, iconCheck], [iconEye, iconSearch], [iconRefresh, iconB
 const FEATURES = [
   ["No duplicates, ever", "Each contact is matched by email (or your chosen key). Re-runs update the same record instead of creating copies."],
   ["Preview before sending", "See exactly how many contacts will be created or updated before anything touches Zoho."],
-  ["Only what changed", "SyncFlow remembers every row, so scheduled runs send just new and edited rows."],
+  ["Only what changed", "SheetDost remembers every row, so scheduled runs send just new and edited rows."],
   ["Safe by default", "Blank cells never erase Zoho data, nothing is ever deleted, and one bad row never stops the rest."],
   ["Plain-language history", "Every run shows what happened row by row, with one-click retry for failed rows."],
   ["Works with your Zoho region", "India, EU, US and other Zoho data centers are detected automatically when you connect."],
@@ -13,7 +13,7 @@ export default function Home() {
   return (
     <main className="mx-auto max-w-4xl px-6 py-20">
       <header className="text-center">
-        <h1 className="flex items-center justify-center gap-3 text-4xl font-bold"><Aricon icon={iconRefresh} size={36} morph={{ states: { hover: iconSwap } }} />SyncFlow</h1>
+        <h1 className="flex items-center justify-center gap-3 text-4xl font-bold"><Aricon icon={iconRefresh} size={36} morph={{ states: { hover: iconSwap } }} />SheetDost</h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-zinc-600">
           Keep Zoho CRM contacts and leads updated from Google Sheets — automatically,
           without duplicates, and without touching a spreadsheet export ever again.</p>

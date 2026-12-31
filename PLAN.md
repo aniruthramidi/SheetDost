@@ -1,4 +1,4 @@
-# SyncFlow — Plan (Phase 1: Foundation)
+# SheetDost — Plan (Phase 1: Foundation)
 
 One-way Google Sheets → Zoho CRM sync for non-technical SMB users. Beta scope only;
 two-way/billing/other integrations out of scope. Connector interface keeps engine generic.

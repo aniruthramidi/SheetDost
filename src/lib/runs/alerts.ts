@@ -17,11 +17,11 @@ export function buildAlertEmail(a: AlertInput) {
   const outcome = a.status === "FAILED" ? "failed" : "finished with some rows that need attention";
   const link = `${(a.appUrl ?? process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "")}/dashboard/${a.workspaceId}/runs/${a.runId}`;
   return {
-    subject: `SyncFlow: "${a.syncName}" ${a.status === "FAILED" ? "failed" : "needs attention"}`,
+    subject: `SheetDost: "${a.syncName}" ${a.status === "FAILED" ? "failed" : "needs attention"}`,
     text: [`Hi,`, ``, `Your sync "${a.syncName}" in workspace "${a.workspaceName}" ${outcome}.`, ``,
       `Rows: ${a.total} total, ${a.created} created, ${a.updated} updated, ${a.failed} failed.`, ``,
       `See what happened and retry the failed rows: ${link}`, ``,
-      `Retrying is safe: rows already in Zoho are updated, never duplicated.`, `— SyncFlow`].join("\n"),
+      `Retrying is safe: rows already in Zoho are updated, never duplicated.`, `— SheetDost`].join("\n"),
   };
 }
 export function smtpConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
@@ -30,7 +30,7 @@ export function smtpConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
 export async function sendAlert(to: string[], a: AlertInput,
   transport?: { sendMail: (m: object) => Promise<unknown> }): Promise<{ sent: boolean; mock: boolean }> {
   if (!to.length) return { sent: false, mock: !smtpConfigured() };
-  const mail = { from: process.env.SMTP_FROM ?? "syncflow@localhost", to: to.join(", "), ...buildAlertEmail(a) };
+  const mail = { from: process.env.SMTP_FROM ?? "sheetdost@localhost", to: to.join(", "), ...buildAlertEmail(a) };
   if (transport) { await transport.sendMail(mail); return { sent: true, mock: false }; }
   if (!smtpConfigured()) {
     log("info", "alert mock transport", { recipients: to.length, subject: mail.subject });

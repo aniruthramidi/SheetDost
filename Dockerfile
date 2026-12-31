@@ -1,4 +1,4 @@
-# SyncFlow web + worker image (same image, different command).
+# SheetDost web + worker image (same image, different command).
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./

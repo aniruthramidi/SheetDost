@@ -10,7 +10,7 @@ export function plainError(raw?: string | null): string {
   if (/duplicate unique key/.test(s)) return "Another row in the sheet has the same unique key. Keep only one of them and retry.";
   if (/429|rate limit|too many|credit/.test(s)) return "Zoho asked us to slow down (rate limit). Wait a few minutes and retry.";
   if (/401|403|unauthor|forbidden|invalid token|expired.*token|oauth/.test(s)) return "The connection to Google or Zoho has expired. Reconnect it on the Connections page, then retry.";
-  if (/queue unavailable|redis/.test(s)) return "SyncFlow could not start this run (background worker unavailable). Try again shortly.";
+  if (/queue unavailable|redis/.test(s)) return "SheetDost could not start this run (background worker unavailable). Try again shortly.";
   if (/timed out|timeout|stuck/.test(s)) return "This run took too long and was stopped. Retry; already-synced rows will not duplicate.";
   if (/no result/.test(s)) return "Zoho did not confirm this row. Retry to check it safely — it will not duplicate.";
   if (/5\d\d|server error|econn|network|fetch failed/.test(s)) return "Zoho or Google had a temporary problem. Wait a few minutes and retry.";

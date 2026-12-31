@@ -1,4 +1,4 @@
-# SyncFlow
+# SheetDost
 One-way Google Sheets → Zoho CRM sync for small businesses: connect Google,
 connect Zoho, map columns, preview, run, schedule, view history. Idempotent
 (re-runs update, never duplicate), only new/changed rows sent, blanks never
@@ -17,7 +17,7 @@ docker compose up -d && npm install && npm run db:migrate && npm run dev
 Without Google/Zoho credentials the app runs in labeled **mock mode**.
 
 ## Google Cloud setup (manual, ~10 min)
-1. console.cloud.google.com → new project "SyncFlow".
+1. console.cloud.google.com → new project "SheetDost".
 2. APIs & Services → Enable **Google Sheets API** and **Google Drive API**
    (Drive API needed for Picker in Phase 3).
 3. Google Auth Platform → Branding: app name, support email.
