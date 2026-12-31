@@ -1,90 +1,208 @@
 # SheetDost
-One-way Google Sheets → Zoho CRM sync for small businesses: connect Google,
-connect Zoho, map columns, preview, run, schedule, view history. Idempotent
-(re-runs update, never duplicate), only new/changed rows sent, blanks never
-overwrite by default, CRM records are never deleted.
+
+**Your Google Sheet leads, in Zoho CRM — automatically, without duplicates.**
+
+SheetDost is a one-way sync tool for small businesses: connect Google,
+connect Zoho, map your sheet columns to CRM fields, preview, run, and
+schedule. Re-runs update existing records instead of creating duplicates,
+only new or changed rows are sent, blank cells never overwrite CRM values
+by default, and CRM records are never deleted.
+
+> **Status (honest):** the sync engine is built and verified against
+> labelled mock Google/Zoho connectors (see [Demo results](#demo-results)).
+> A live end-to-end run against real Google and Zoho accounts is still
+> pending credentials — the real connector code is in place behind the
+> same interface, but it has not been exercised against production APIs yet.
+
+![SheetDost landing page](docs/screenshots/landing.png)
+
+| Login | Sign up |
+| --- | --- |
+| ![Login](docs/screenshots/login.png) | ![Sign up](docs/screenshots/signup.png) |
+
+## Features
+
+- **Guided flow** — sign up → create workspace → connect Google → connect
+  Zoho → pick spreadsheet and tab → pick Zoho module (Contacts/Leads) →
+  map columns → choose unique key → preview (dry run) → run → schedule →
+  run history.
+- **Idempotent sync** — a stored record link + per-row hash per sheet row,
+  so re-running a sync updates records and never creates duplicates.
+- **Only what changed** — unchanged rows are skipped; blank cells do not
+  overwrite CRM values (toggleable).
+- **Never deletes** — records removed from the sheet stay in the CRM.
+- **Per-row safety** — rows are validated before sending; one bad row
+  (e.g. missing unique key) fails alone and does not stop the run.
+- **Resilient** — batch upsert (max 100 records/call), exponential backoff
+  with jitter on 429/5xx respecting `Retry-After`, one active run per sync,
+  stuck-run timeout and sweep, retry-failed-rows.
+- **Schedules** — hourly / 6-hourly / daily / weekly via BullMQ repeatable jobs.
+- **Run history** — per-workspace and per-sync history, row-level results
+  in plain language (unique key + fix-it message only, never full customer
+  records), live polling while a run is queued/running.
+- **Email alerts** — on FAILED/PARTIAL runs only, once per run, to workspace
+  owners/admins; toggle per sync and per workspace.
+- **Multi-tenant** — every query scoped by workspace, membership roles
+  (owner/admin/member), disconnect + workspace data deletion.
+- **Security** — OAuth tokens AES-256-GCM encrypted at rest, narrowest
+  OAuth scopes, signed expiring OAuth state, strict signup email validation
+  (format + disposable-domain blocklist + DNS MX check), security headers,
+  auth rate limiting, structured logs with token/record redaction.
+- **Mock mode** — without Google/Zoho credentials the app runs against
+  clearly labelled mock connectors, so the full flow can be tried offline.
+
+## Demo results
+
+Verified 2026-12-31 with mock Google Sheet → real sync engine → mock Zoho.
+Sheet of 6 rows: 4 valid, 1 with a blank email, 1 duplicate email.
+
+| Run | Result |
+| --- | --- |
+| 1st sync | **4 created**, 2 failed (missing unique key; duplicate unique key) — bad rows did not stop the rest |
+| Re-run same sheet | **0 created**, 4 unchanged/skipped, Zoho still holds exactly 4 records — zero duplicates |
+| Edit a phone, blank a company | **2 updated**, 2 unchanged; the blank cell did **not** overwrite the existing company value |
+
+Test suite: **64/64 passing** (sync engine, workspace isolation, token
+encryption, email validation). Landing and login pages verified serving
+with SheetDost branding.
 
 ## Architecture
-Next.js + TypeScript + Tailwind · PostgreSQL + Prisma · Redis + BullMQ with a
-separate worker process (`npm run worker`) · Better Auth (email/password) ·
-connector interface (`src/lib/connectors/`) so new integrations don't touch the
-sync engine (`src/lib/sync/engine.ts`). OAuth tokens AES-256-GCM encrypted at
-rest; Zoho regional data centers stored per connection. Deployment, backups
-and monitoring: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Plan/schema: PLAN.md.
 
-## Run locally
-docker compose up -d && npm install && npm run db:migrate && npm run dev
-Without Google/Zoho credentials the app runs in labeled **mock mode**.
+```
+Browser ── Next.js 15 (App Router, TypeScript, Tailwind 4)
+              │  Better Auth (email/password)
+              ├── PostgreSQL + Prisma 6   (workspaces, connections, syncs,
+              │                            runs, row results, record links)
+              └── Redis + BullMQ ── worker process (npm run worker)
+                                      │
+                        connector interface (src/lib/connectors/)
+                        ├── Google Sheets connector (real + mock)
+                        └── Zoho CRM connector    (real + mock, regional DCs)
+Sync engine: src/lib/sync/engine.ts
+```
+
+- Connector interface keeps integrations decoupled from the sync engine,
+  so new sources/destinations can be added without rewriting sync logic.
+- Zoho regional data centres (`.com`, `.in`, `.eu`, …): the `api_domain`
+  returned for each account is stored and used for that connection.
+- Deployment, backups, monitoring: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+  Original plan/schema: [PLAN.md](PLAN.md).
+
+## Setup (local)
+
+Prerequisites: Node 20+, Docker (for Postgres + Redis).
+
+```bash
+git clone https://github.com/aniruthramidi/syncflow.git sheetdost
+cd sheetdost
+cp .env.example .env        # fill in the secrets below
+docker compose up -d        # Postgres + Redis (localhost only)
+npm install
+npm run db:migrate
+npm run dev                 # http://localhost:3000
+npm run worker              # second terminal — runs sync jobs
+```
+
+Without Google/Zoho credentials the app runs in labelled **mock mode**:
+sign up, create a workspace, connect the mock apps, and run a demo sync.
+
+### Environment variables
+
+See [`.env.example`](.env.example) for the full list. The important ones:
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `REDIS_URL` | Redis connection string (BullMQ) |
+| `BETTER_AUTH_SECRET` | Auth secret — `openssl rand -base64 32` |
+| `BETTER_AUTH_URL` | App base URL, e.g. `http://localhost:3000` |
+| `TOKEN_ENCRYPTION_KEY` | 32-byte base64 key for AES-256-GCM OAuth token storage — `openssl rand -base64 32`. **Back this up separately; losing it means reconnecting every account.** |
+| `OAUTH_STATE_SECRET` | Signs OAuth state — `openssl rand -base64 32` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth client (absent = mock mode) |
+| `NEXT_PUBLIC_GOOGLE_PICKER_API_KEY` / `NEXT_PUBLIC_GOOGLE_PICKER_APP_ID` | Google Picker (optional; paste-URL fallback works without) |
+| `ZOHO_CLIENT_ID` / `ZOHO_CLIENT_SECRET` | Zoho OAuth client (absent = mock mode) |
+| `ZOHO_ACCOUNTS_URL` | Your Zoho DC, e.g. `https://accounts.zoho.in` |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` / `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM` | Failure-alert email (absent = labelled mock/log transport) |
+| `RUN_TIMEOUT_MINUTES` | Stuck-run timeout (default 30) |
+| `ERROR_WEBHOOK_URL` | Optional sanitized error webhook |
+| `EMAIL_DNS_CHECK` | Signup email DNS MX check (default `true`; `false` only for offline dev) |
+
+Secrets live only in `.env` — never commit real values.
 
 ## Google Cloud setup (manual, ~10 min)
-1. console.cloud.google.com → new project "SheetDost".
-2. APIs & Services → Enable **Google Sheets API** and **Google Drive API**
-   (Drive API needed for Picker in Phase 3).
+
+1. [console.cloud.google.com](https://console.cloud.google.com) → new project "SheetDost".
+2. APIs & Services → enable **Google Sheets API**, **Google Drive API**,
+   and **Google Picker API**.
 3. Google Auth Platform → Branding: app name, support email.
-   Audience: External. Add yourself as test user while in Testing.
+   Audience: External. Add yourself as a test user while in Testing.
 4. Data Access → add scope `https://www.googleapis.com/auth/drive.file`
-   only (non-sensitive; user picks the sheet with Picker).
+   only (non-sensitive; the user picks the sheet with Picker, so SheetDost
+   can only access files the user explicitly opens with it).
 5. Clients → Create Client → Web application. Authorized redirect URI:
    `http://localhost:3000/api/connections/google/callback`
-   (add production URL later, exact match required).
-6. Put Client ID/Secret in `.env` as GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET.
-Docs: developers.google.com/workspace/sheets/api/scopes,
-developers.google.com/identity/protocols/oauth2/web-server
+   (add the production URL later; exact match required).
+6. Picker: create an API key, set `NEXT_PUBLIC_GOOGLE_PICKER_API_KEY` and
+   `NEXT_PUBLIC_GOOGLE_PICKER_APP_ID` (Cloud project number) in `.env`.
+   Paste-URL fallback works without Picker, but `drive.file` only grants
+   access to files opened via Picker, so real sheets need it.
+7. Put Client ID/Secret in `.env` as `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
+
+Docs: [Sheets API scopes](https://developers.google.com/workspace/sheets/api/scopes) ·
+[OAuth 2.0 for web server apps](https://developers.google.com/identity/protocols/oauth2/web-server)
 
 ## Zoho setup (manual, ~10 min)
-1. api-console.zoho.com (use your DC: .in for India) → Add Client →
-   **Server-based Applications**.
+
+1. [api-console.zoho.com](https://api-console.zoho.com) (use your DC —
+   `.in` for India) → Add Client → **Server-based Applications**.
 2. Homepage URL `http://localhost:3000`, Authorized Redirect URI:
    `http://localhost:3000/api/connections/zoho/callback`
 3. Enable **Multi-DC** if users may be in other regions (each DC has its
    own client secret — note it).
-4. Put Client ID/Secret in `.env` as ZOHO_CLIENT_ID / ZOHO_CLIENT_SECRET,
-   set ZOHO_ACCOUNTS_URL to your DC (e.g. https://accounts.zoho.in).
-Scopes requested: ZohoCRM.modules.contacts/leads CREATE,UPDATE,READ +
-settings.fields/modules READ (no DELETE).
-Docs: zoho.com/crm/developer/docs/api/v8/scopes.html,
-zoho.com/crm/developer/docs/api/v7/access-refresh.html
+4. Put Client ID/Secret in `.env` as `ZOHO_CLIENT_ID` / `ZOHO_CLIENT_SECRET`,
+   and set `ZOHO_ACCOUNTS_URL` to your DC (e.g. `https://accounts.zoho.in`).
 
-## Secrets
-BETTER_AUTH_SECRET, OAUTH_STATE_SECRET: `openssl rand -base64 32`
-TOKEN_ENCRYPTION_KEY: `openssl rand -base64 32` (AES-256-GCM token storage)
+Scopes requested: Zoho CRM contacts/leads CREATE, UPDATE, READ +
+settings fields/modules READ — no DELETE, no `modules.ALL`.
 
-## Phase 3 sync flow
-Dashboard -> workspace -> Syncs -> create sync -> paste sheet URL (or mock
-sheet) -> tab -> Zoho module (Contacts/Leads) -> map columns -> unique key
--> Preview (dry run, no writes) -> Run now (needs `npm run worker` +
-Redis) -> optional schedule (hourly/6h/daily/weekly, BullMQ repeatable).
-Engine: idempotent via RecordLink+hash, only new/changed rows sent, blanks
-don't overwrite by default, never deletes, batch upsert max 100, backoff
-on 429/5xx respecting Retry-After, one active run per sync.
-Google Picker: enable Picker API, create API key, set
-NEXT_PUBLIC_GOOGLE_PICKER_API_KEY + NEXT_PUBLIC_GOOGLE_PICKER_APP_ID
-(Cloud project number) in .env; paste-URL fallback works without it, but
-drive.file only grants access to files opened via Picker, so real sheets
-need Picker (or the file shared/opened with the app).
-Docs: developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/get,
-zoho.com/crm/developer/docs/api/v8/upsert-records.html,
-zoho.com/crm/developer/docs/api/v8/api-limits.html
+Docs: [Zoho CRM scopes](https://www.zoho.com/crm/developer/docs/api/v8/scopes.html) ·
+[Upsert records](https://www.zoho.com/crm/developer/docs/api/v8/upsert-records.html) ·
+[API limits](https://www.zoho.com/crm/developer/docs/api/v8/api-limits.html)
 
-## Phase 4 reliability
-Dashboard -> workspace -> Run history (all syncs, filter by status; per-sync
-history from Syncs page). Run detail shows row results (sheet row, unique key,
-plain-language fix-it message; never full customer records), failed-only
-filter, live polling while queued/running, and Retry failed rows (new run
-with only failed unique keys; idempotent, keyless failures explained).
-Email alerts on FAILED/PARTIAL runs to workspace owners/admins, once per run,
-toggle per sync ("Email me if a run fails") and per workspace (Run history
-page). Set SMTP_HOST/SMTP_PORT/SMTP_SECURE/SMTP_USER/SMTP_PASS/SMTP_FROM in
-.env for real mail; without them alerts use a labeled mock/log transport.
-Stuck runs: QUEUED/RUNNING older than RUN_TIMEOUT_MINUTES (default 30) are
-marked FAILED + alerted by worker sweep (5 min) and on history load; a run
-also times out in the worker. Retry is safe: RecordLinks prevent duplicates.
+## Reliability details
 
-## Phase 5 launch
-Landing page, onboarding checklist on the dashboard (workspace → Google → Zoho
-→ first sync → first run, with progress), empty states, draft /privacy and
-/terms pages (lawyer review + placeholders before real users), security headers
-+ auth rate limiting (20 attempts/5 min/IP, in-memory per instance),
-`GET /api/health` deep DB+Redis check for uptime monitoring, structured JSON
-logging with token/record redaction, optional ERROR_WEBHOOK_URL error hook,
-Dockerfile + docker-compose.prod.yml + scripts/backup.sh (pg_dump cron).
+- Run history: Dashboard → workspace → Run history (all syncs, filter by
+  status; per-sync history from the Syncs page). Run detail shows row
+  results with plain-language fix-it messages, a failed-only filter, and
+  **Retry failed rows** (new run with only the failed unique keys;
+  idempotent via record links, keyless failures explained).
+- Email alerts fire on FAILED/PARTIAL runs to workspace owners/admins,
+  once per run, with counts and a run link only.
+- Stuck runs: QUEUED/RUNNING older than `RUN_TIMEOUT_MINUTES` (default 30)
+  are marked FAILED and alerted by the worker sweep and on history load.
+- `GET /api/health` does a deep DB + Redis check for uptime monitoring.
+- Draft `/privacy` and `/terms` pages are included — lawyer review and
+  placeholder replacement required before real users.
+
+## Tests
+
+```bash
+npm test        # vitest — 64 tests
+npm run lint
+npm run typecheck
+```
+
+## Links
+
+- Repository: https://github.com/aniruthramidi/syncflow
+  (repo rename to `sheetdost` pending — product name is SheetDost)
+- Deployment guide: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+- Plan & schema: [PLAN.md](PLAN.md)
+
+## Roadmap
+
+- [ ] Live end-to-end verification with real Google + Zoho accounts
+- [ ] Production deployment (HTTPS, production OAuth redirect URIs)
+- [ ] Beta with 5–10 small-business users
+- [ ] Billing (out of scope for beta)
+- [ ] More connectors behind the same interface
