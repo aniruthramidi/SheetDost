@@ -3,6 +3,7 @@ import { toNextJsHandler } from "better-auth/next-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { validateEmail } from "@/lib/auth/email-validation";
 import { validateEmailWithDns } from "@/lib/auth/email-dns";
+import { isDatabaseConfigured, DEMO_MODE_MESSAGE } from "@/lib/platform/service-status";
 
 const handler = toNextJsHandler(auth.handler);
 export const GET = handler.GET;
@@ -15,6 +16,8 @@ export async function POST(req: NextRequest) {
   const path = req.nextUrl.pathname;
   const isSignUp = path.endsWith("/sign-up/email");
   const isSignIn = path.endsWith("/sign-in/email");
+  if ((isSignUp || isSignIn) && !isDatabaseConfigured())
+    return NextResponse.json({ code: "DEMO_MODE", message: DEMO_MODE_MESSAGE }, { status: 503 });
   if (isSignUp || isSignIn) {
     const body = await req.clone().json().catch(() => null) as { email?: unknown } | null;
     const check = validateEmail(body?.email);
@@ -26,5 +29,6 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ code: "INVALID_EMAIL_DOMAIN", message: dnsCheck.error }, { status: 400 });
     }
   }
-  return handler.POST(req);
+  try { return await handler.POST(req); }
+  catch { return NextResponse.json({ code: "DEMO_MODE", message: DEMO_MODE_MESSAGE }, { status: 503 }); }
 }

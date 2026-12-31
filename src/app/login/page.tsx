@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { signIn } from "@/lib/auth/client";
 import { validateEmail } from "@/lib/auth/email-validation";
+import { DemoModeBanner } from "../demo-mode-banner";
 import { Aricon, iconLogin, iconArrowRight } from "@aricons/react";
 export default function Login() {
   const router = useRouter(); const [error, setError] = useState("");
@@ -12,11 +13,12 @@ export default function Login() {
     const check = validateEmail(f.get("email"));
     if (!check.ok) { setError(check.error); return; }
     const { error } = await signIn.email({ email: check.email, password: String(f.get("password")) });
-    if (error) setError(error.message ?? "Login failed"); else router.push("/dashboard");
+    if (error) setError(error.message && error.status !== 500 ? error.message : "SheetDost is in demo mode right now — try the interactive demo below."); else router.push("/dashboard");
   }
   return (
     <main className="mx-auto max-w-sm px-6 py-24">
       <h1 className="text-2xl font-bold">Log in</h1>
+      <DemoModeBanner />
       <form onSubmit={onSubmit} noValidate className="mt-6 space-y-3">
         <input name="email" type="email" required placeholder="Email" className="w-full rounded-lg border px-3 py-2" />
         <input name="password" type="password" required placeholder="Password" className="w-full rounded-lg border px-3 py-2" />

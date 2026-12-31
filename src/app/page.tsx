@@ -19,6 +19,7 @@ export default function Home() {
           without duplicates, and without touching a spreadsheet export ever again.</p>
         <div className="mt-8 flex justify-center gap-3">
           <Link href="/signup" className="flex items-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 text-white">Get started free<Aricon icon={iconArrowRight} size={16} morph={{ states: { hover: iconCheck } }} /></Link>
+          <Link href="/demo" className="flex items-center gap-2 rounded-lg border bg-white px-5 py-2.5 transition hover:scale-[1.03]">▶ See it in 30 seconds</Link>
           <Link href="/login" className="flex items-center gap-2 rounded-lg border bg-white px-5 py-2.5"><Aricon icon={iconLogin} size={16} />Log in</Link>
         </div>
         <p className="mt-3 text-sm text-zinc-500">Connect Google → connect Zoho → match columns → preview → run. About 5 minutes.</p>

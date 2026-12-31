@@ -13,11 +13,11 @@ export function OnboardingChecklist({ state, workspaceId }:
       </div>
       <div className="mt-3 h-2 rounded bg-zinc-100" role="progressbar"
         aria-valuenow={p.percent} aria-valuemin={0} aria-valuemax={100}>
-        <div className="h-2 rounded bg-zinc-900" style={{ width: `${p.percent}%` }} />
+        <div className="h-2 rounded bg-zinc-900 transition-all duration-700" style={{ width: `${p.percent}%` }} />
       </div>
       <ol className="mt-4 space-y-3">
         {steps.map((s, i) => (
-          <li key={s.id} className="flex gap-3">
+          <li key={s.id} className={`sd-fade-slide flex gap-3 rounded-lg p-2 ${p.next?.id === s.id ? "bg-zinc-50 ring-1 ring-zinc-200" : ""}`} style={{ animationDelay: `${i * 90}ms` }}>
             <span aria-hidden className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${s.done ? "bg-green-100 text-green-800" : "bg-zinc-100 text-zinc-600"}`}>{s.done ? <Aricon icon={iconCheck} size={14} morph={{ states: { hover: iconBadgeCheck } }} /> : i + 1}</span>
             <div>
               <p className={`font-medium ${s.done ? "text-zinc-400 line-through" : ""}`}>{s.title}</p>
