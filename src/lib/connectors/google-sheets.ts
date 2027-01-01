@@ -25,7 +25,16 @@ export function valuesToRows(values: string[][], headerRow1Based?: number):
   { columns: string[]; rows: SourceRow[] } {
   const h = headerRow1Based ? headerRow1Based - 1 : detectHeaderRow(values);
   if (h < 0 || !values[h]) return { columns: [], rows: [] };
-  const columns = values[h].map((c, i) => String(c).trim() || `Column ${i + 1}`);
+  // Duplicate header names would overwrite each other in the row record
+  // (silently losing a column), so suffix repeats: Phone, Phone (2), …
+  const seen = new Set<string>();
+  const columns = values[h].map((c, i) => {
+    const base = String(c).trim() || `Column ${i + 1}`;
+    let name = base;
+    for (let n = 2; seen.has(name); n++) name = `${base} (${n})`;
+    seen.add(name);
+    return name;
+  });
   const rows: SourceRow[] = [];
   for (let i = h + 1; i < values.length; i++) {
     const cells = values[i] ?? [];
