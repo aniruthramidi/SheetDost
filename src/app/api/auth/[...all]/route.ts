@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { validateEmail } from "@/lib/auth/email-validation";
 import { validateEmailWithDns } from "@/lib/auth/email-dns";
 import { isDatabaseConfigured, DEMO_MODE_MESSAGE } from "@/lib/platform/service-status";
+import { verifyOtpMail } from "@/lib/auth/otp-mail";
 
 const handler = toNextJsHandler(auth.handler);
 export const GET = handler.GET;
@@ -28,6 +29,13 @@ export async function POST(req: NextRequest) {
       const dnsCheck = await validateEmailWithDns(check.email);
       if (!dnsCheck.ok)
         return NextResponse.json({ code: "INVALID_EMAIL_DOMAIN", message: dnsCheck.error }, { status: 400 });
+    }
+  }
+  if (path.endsWith("/email-otp/send-verification-otp")) {
+    try { await verifyOtpMail(); }
+    catch {
+      return NextResponse.json({ code: "OTP_EMAIL_FAILED",
+        message: "Could not send the code email. Check the sender mailbox app password." }, { status: 502 });
     }
   }
   try { return await handler.POST(req); }
