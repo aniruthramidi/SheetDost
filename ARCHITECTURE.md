@@ -165,6 +165,6 @@ bug reports — logs already redact them.
 | Prisma client errors after pull | `npm run db:generate`, then `npm run db:migrate`. |
 | Health 500 but pages load | One of DB/Redis is down — response body names it (`platform/health.ts`). |
 
-Useful commands: `npm test` (64 tests), `npm run lint`,
+Useful commands: `npm test` (78 tests), `npm run lint`,
 `npm run typecheck`, `npm run build`, `docker compose up -d` (local
 Postgres + Redis, localhost only), `scripts/backup.sh`.

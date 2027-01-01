@@ -64,9 +64,9 @@ Sheet of 6 rows: 4 valid, 1 with a blank email, 1 duplicate email.
 | Re-run same sheet | **0 created**, 4 unchanged/skipped, Zoho still holds exactly 4 records — zero duplicates |
 | Edit a phone, blank a company | **2 updated**, 2 unchanged; the blank cell did **not** overwrite the existing company value |
 
-Test suite: **64/64 passing** (sync engine, workspace isolation, token
-encryption, email validation). Landing and login pages verified serving
-with SheetDost branding.
+Test suite: **78/78 passing** (sync engine, workspace isolation, token
+encryption, email validation, plain-language errors, sheet parsing).
+Landing and login pages verified serving with SheetDost branding.
 
 ## Architecture
 
@@ -120,9 +120,9 @@ src/
   middleware.ts         security headers + auth rate limiting
 prisma/                 schema + migrations
 tests/                  Vitest, mirroring src/lib modules
-                        (auth/ oauth/ platform/ runs/ sync/ workspaces/)
+                        (auth/ connectors/ oauth/ platform/ runs/ sync/ workspaces/)
 docs/                   deployment guide + screenshots
-scripts/backup.sh       database backup helper
+scripts/                backup.sh (DB backup), migrate.mjs (build-time migrations)
 ```
 
 Rules of thumb: route handlers stay thin and call `src/lib` services;
@@ -136,7 +136,7 @@ query is scoped by `workspaceId` and membership-checked.
 Prerequisites: Node 20+, Docker (for Postgres + Redis).
 
 ```bash
-git clone https://github.com/aniruthramidi/syncflow.git sheetdost
+git clone https://github.com/aniruthramidi/SheetDost.git sheetdost
 cd sheetdost
 cp .env.example .env        # fill in the secrets below
 docker compose up -d        # Postgres + Redis (localhost only)
@@ -230,15 +230,14 @@ Docs: [Zoho CRM scopes](https://www.zoho.com/crm/developer/docs/api/v8/scopes.ht
 ## Tests
 
 ```bash
-npm test        # vitest — 64 tests
+npm test        # vitest — 78 tests
 npm run lint
 npm run typecheck
 ```
 
 ## Links
 
-- Repository: https://github.com/aniruthramidi/syncflow
-  (repo rename to `sheetdost` pending — product name is SheetDost)
+- Repository: https://github.com/aniruthramidi/SheetDost
 - Deployment guide: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 - Plan & schema: [PLAN.md](PLAN.md)
 
