@@ -16,9 +16,10 @@ export async function POST(req: NextRequest) {
   const path = req.nextUrl.pathname;
   const isSignUp = path.endsWith("/sign-up/email");
   const isSignIn = path.endsWith("/sign-in/email");
-  if ((isSignUp || isSignIn) && !isDatabaseConfigured())
+  const isOtp = path.includes("/email-otp/") || path.endsWith("/sign-in/email-otp");
+  if ((isSignUp || isSignIn || isOtp) && !isDatabaseConfigured())
     return NextResponse.json({ code: "DEMO_MODE", message: DEMO_MODE_MESSAGE }, { status: 503 });
-  if (isSignUp || isSignIn) {
+  if (isSignUp || isSignIn || isOtp) {
     const body = await req.clone().json().catch(() => null) as { email?: unknown } | null;
     const check = validateEmail(body?.email);
     if (!check.ok)
