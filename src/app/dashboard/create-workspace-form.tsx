@@ -12,9 +12,9 @@ export function CreateWorkspaceForm() {
   }
   return (
     <form onSubmit={onSubmit} className="mt-8 flex gap-2">
-      <input name="name" required maxLength={80} placeholder="Workspace name (e.g. My Business)" className="flex-1 rounded-lg border px-3 py-2" />
+      <input name="name" required maxLength={80} autoComplete="organization" aria-label="Workspace name" placeholder="Workspace name (e.g. My Business)" className="flex-1 rounded-lg border px-3 py-2" />
       <button className="flex items-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-white"><Aricon icon={iconPlus} size={16} morph={{ states: { hover: iconCheck } }} />Create workspace</button>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
     </form>
   );
 }
