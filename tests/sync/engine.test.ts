@@ -91,7 +91,17 @@ describe("backoff + lock", () => {
   });
   it("parseRetryAfter seconds and date", () => {
     expect(parseRetryAfter("5")).toBe(5000);
+    expect(parseRetryAfter("0")).toBe(0);
+    expect(parseRetryAfter(" 30 ")).toBe(30_000);
     expect(parseRetryAfter(null)).toBeUndefined();
+    const now = Date.parse("2027-01-02T00:00:00Z");
+    expect(parseRetryAfter("Sat, 02 Jan 2027 00:01:00 GMT", now)).toBe(60_000);
+    expect(parseRetryAfter("Sat, 02 Jan 2027 00:00:00 GMT", now + 60_000)).toBe(0);
+  });
+  it("parseRetryAfter rejects malformed values instead of retrying instantly", () => {
+    // Empty/non-integer values used to parse via Number() as 0/negative waits.
+    for (const bad of ["", "   ", "1.5", "-5", "0x10", "5s", "soon"])
+      expect(parseRetryAfter(bad), bad).toBeUndefined();
   });
   it("one active run per sync", () => {
     expect(canStartRun([])).toBe(true);

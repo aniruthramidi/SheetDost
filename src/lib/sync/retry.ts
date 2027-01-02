@@ -8,10 +8,16 @@ export class HttpError extends Error {
   }
 }
 export function parseRetryAfter(v: string | null, now = Date.now()): number | undefined {
-  if (!v) return undefined;
-  const secs = Number(v);
-  if (Number.isFinite(secs)) return Math.max(0, secs * 1000);
-  const t = Date.parse(v);
+  if (!v?.trim()) return undefined;
+  const s = v.trim();
+  // RFC 9110 delay-seconds is a non-negative integer. Number() alone would
+  // also accept "", "1.5", "-5" and "0x10", turning a malformed/empty header
+  // into a 0ms wait (immediate retry) instead of the exponential backoff.
+  if (/^\d+$/.test(s)) return Number(s) * 1000;
+  // HTTP-date form only: Date.parse alone also accepts junk like "1.5"
+  // (a past date), which would again collapse to a 0ms wait.
+  if (!/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/.test(s)) return undefined;
+  const t = Date.parse(s);
   return Number.isNaN(t) ? undefined : Math.max(0, t - now);
 }
 export function isRetryable(e: unknown): boolean {
