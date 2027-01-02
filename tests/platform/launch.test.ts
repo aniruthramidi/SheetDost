@@ -68,4 +68,16 @@ describe("rate limiter", () => {
     expect(rl.check("other", 3000).allowed).toBe(true);
     expect(rl.check("ip", 61_000).allowed).toBe(true);
   });
+  it("flooding distinct keys does not reset an existing key's limit", () => {
+    const rl = new RateLimiter(1, 60_000, 3); // tiny cap to exercise the guard
+    expect(rl.check("attacker", 0).allowed).toBe(true);
+    expect(rl.check("attacker", 1000).allowed).toBe(false);
+    rl.check("a", 1000); rl.check("b", 1000); // map now at cap
+    for (let i = 0; i < 20; i++) rl.check(`flood-${i}`, 2000);
+    // The old clear()-everything guard reset this to allowed.
+    expect(rl.check("attacker", 3000).allowed).toBe(false);
+    // Once windows expire, the sweep frees space and new keys are tracked.
+    expect(rl.check("new", 61_000).allowed).toBe(true);
+    expect(rl.check("new", 62_000).allowed).toBe(false);
+  });
 });
