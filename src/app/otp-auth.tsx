@@ -16,6 +16,16 @@ export default function OtpAuth({ mode }: { mode: "login" | "signup" }) {
   const [resendIn, setResendIn] = useState(0); const [shake, setShake] = useState(0);
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   useEffect(() => { if (!resendIn) return; const t = setTimeout(() => setResendIn(resendIn - 1), 1000); return () => clearTimeout(t); }, [resendIn]);
+  // WebOTP: Chrome/Android offers the SMS/email code automatically.
+  useEffect(() => {
+    if (step !== "code" || !("OTPCredential" in window)) return;
+    const ac = new AbortController();
+    navigator.credentials.get({ otp: { transport: ["sms"] }, signal: ac.signal } as CredentialRequestOptions)
+      .then(c => { const code = (c as unknown as { code?: string })?.code; if (code) setDigit(0, code); })
+      .catch(() => {});
+    return () => ac.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
 
   async function sendCode() {
     const check = validateEmail(email); if (!check.ok) { setError(check.error); return; }
@@ -36,7 +46,7 @@ export default function OtpAuth({ mode }: { mode: "login" | "signup" }) {
   }
   function setDigit(i: number, v: string) {
     const d = v.replace(/\D/g, "");
-    if (d.length > 1) { const next = [...digits]; d.slice(0, 6).split("").forEach((c, j) => next[j] = c); setDigits(next); if (next.join("").length === 6) verify(next.join("")); return; }
+    if (d.length > 1) { const start = d.length >= 6 ? 0 : i; const next = [...digits]; d.slice(0, 6 - start).split("").forEach((c, j) => next[start + j] = c); setDigits(next); boxes.current[Math.min(5, start + d.length)]?.focus(); if (next.join("").length === 6) verify(next.join("")); return; }
     const next = [...digits]; next[i] = d; setDigits(next);
     if (d && i < 5) boxes.current[i + 1]?.focus();
     if (next.join("").length === 6) verify(next.join(""));
@@ -77,7 +87,7 @@ export default function OtpAuth({ mode }: { mode: "login" | "signup" }) {
           <p className="text-sm">6-digit code sent to <b>{email}</b> · expires in 10 min</p>
           <div className="mt-4 flex justify-between gap-2" onPaste={e => { e.preventDefault(); setDigit(0, e.clipboardData.getData("text")); }}>
             {digits.map((d, i) => (
-              <input key={i} ref={el => { boxes.current[i] = el; }} value={d} inputMode="numeric" autoComplete={i === 0 ? "one-time-code" : "off"}
+              <input key={i} ref={el => { boxes.current[i] = el; }} value={d} inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" name={i === 0 ? "one-time-code" : `otp-${i + 1}`}
                 aria-label={`Digit ${i + 1}`} onChange={e => setDigit(i, e.target.value)}
                 onKeyDown={e => { if (e.key === "Backspace" && !digits[i] && i > 0) boxes.current[i - 1]?.focus(); }}
                 className={`h-14 w-12 rounded-xl border text-center text-2xl font-bold outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-500/30 ${d ? "border-red-500 sd-pop" : ""}`} />))}
